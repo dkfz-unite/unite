@@ -1,5 +1,26 @@
 @import './quasar.variables.scss';
 
+// Theme colors; Quasar adds "body--dark" to the body when the dark theme is active.
+:root{
+  --u-surface: #fff;
+  --u-text-strong: #000;
+  --u-table-strip: #f2f2f2;
+  --u-table-head: #{$grey-3};
+  --u-table-head-data: #{$blue-grey-1};
+  --u-link: #{$blue-8};
+  --u-text-title: #{$grey-8};
+}
+
+body.body--dark{
+  --u-surface: #{$dark};
+  --u-text-strong: #fff;
+  --u-table-strip: #{$grey-9};
+  --u-table-head: #{$grey-9};
+  --u-table-head-data: #{$blue-grey-9};
+  --u-link: #{$blue-4};
+  --u-text-title: #{$grey-5};
+}
+
 .sticky-header{
   @media screen and (min-width: $breakpoint-xs){
     height: 570px;
@@ -16,7 +37,7 @@
   .q-table__top,
   .q-table__bottom,
   thead tr:first-child th{
-    background-color: #ffff;
+    background-color: var(--u-surface);
   }
 
   thead tr th{
@@ -44,7 +65,7 @@
   .q-table__top,
   .q-table__bottom,
   thead tr:first-child th{
-    background-color: #ffff;
+    background-color: var(--u-surface);
   }
 
   thead tr th{
@@ -57,22 +78,34 @@
 }
 
 .u-link{
-    color: $blue-8;
+    color: var(--u-link);
     text-decoration: none;
     .u-link:visited{
-        color: $blue-8;
+        color: var(--u-link);
         text-decoration: none;
     }
 }
 
 .table-strip{
   tr:nth-child(even){
-    background-color: #f2f2f2;
+    background-color: var(--u-table-strip);
   }
 }
 
 .u-text-title{
-  color: $grey-8;
+  color: var(--u-text-title);
+}
+
+.u-text-strong{
+  color: var(--u-text-strong);
+}
+
+.u-table-head{
+  background-color: var(--u-table-head);
+}
+
+.u-table-head-data{
+  background-color: var(--u-table-head-data) !important;
 }
 
 .u-text-key{

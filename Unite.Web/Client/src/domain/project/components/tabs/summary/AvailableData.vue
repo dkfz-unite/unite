@@ -14,8 +14,8 @@
 
           <thead>
             <tr>
-              <th class="bg-grey-3" align="left"><span>Data type</span></th>
-              <th class="bg-grey-3" align="left"><span>Available for N' donors / Total</span></th>
+              <th class="u-table-head" align="left"><span>Data type</span></th>
+              <th class="u-table-head" align="left"><span>Available for N' donors / Total</span></th>
             </tr>
           </thead>
 

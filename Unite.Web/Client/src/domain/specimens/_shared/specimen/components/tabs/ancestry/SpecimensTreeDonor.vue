@@ -2,8 +2,8 @@
   <div>
     <div>
       <span>Diagnosis: </span>
-      <span v-if="donor.clinicalData?.diagnosis" class="text-black">{{ donor.clinicalData?.diagnosis }}</span>
-      <span v-else class="text-black">Unknown</span>
+      <span v-if="donor.clinicalData?.diagnosis" class="u-text-strong">{{ donor.clinicalData?.diagnosis }}</span>
+      <span v-else class="u-text-strong">Unknown</span>
     </div>
   </div>
 </template>

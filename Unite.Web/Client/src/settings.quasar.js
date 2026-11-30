@@ -1,4 +1,5 @@
-import { Notify, LoadingBar } from 'quasar'
+import { Notify, LoadingBar, Dark } from 'quasar'
+import themeHelpers from './_shared/helpers/theme-helpers'
 
 import '@quasar/extras/line-awesome/line-awesome.css'
 import 'quasar/src/css/index.sass'
@@ -7,9 +8,11 @@ import 'quasar/src/css/index.sass'
 export default {
   plugins: {
     Notify,
-    LoadingBar
+    LoadingBar,
+    Dark
   },
   config: {
+    dark: themeHelpers.toDark()
     // notify: { }
     // loadingBar: { }
   },

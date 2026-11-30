@@ -253,7 +253,7 @@ export default {
     position: sticky;
     top: 0;
     z-index: 1;
-    background-color: #fff;
+    background-color: var(--u-surface);
   }
 }
 </style>
