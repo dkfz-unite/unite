@@ -1,5 +1,5 @@
 <template>
-  <q-footer v-if="show()" bordered class="bg-white text-grey-8">
+  <q-footer v-if="show()" bordered :class="$q.dark.isActive ? 'bg-dark text-grey-5' : 'bg-white text-grey-8'">
     <div class="row justify-end items-center q-px-md q-py-sm q-gutter-x-md text-caption">
       <a v-if="config.legalNoticeUrl" :href="config.legalNoticeUrl" class="u-link" target="_blank" rel="noopener noreferrer">
         Legal Notice

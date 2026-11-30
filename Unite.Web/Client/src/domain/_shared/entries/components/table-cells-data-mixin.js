@@ -9,7 +9,7 @@ const mixing = {
     },
 
     dataHeaderClass() {
-      return "bg-blue-grey-1";
+      return "u-table-head-data";
     }
   }
 };
