@@ -16,6 +16,7 @@
 
             <!-- Top right corner placeholder -->
             <div id="top-right-placeholder" class="q-gutter-x-sm">
+              <u-theme-button />
               <u-menu-button v-if="account" />
             </div>
           </div>
@@ -41,6 +42,7 @@ import { mapGetters, mapActions, mapState } from "vuex";
 import ULogo from "./components/header/Logo.vue";
 import UNavigation from "./components/header/navigation/Navigation.vue";
 import UMenuButton from "./components/header/menu/MenuButton.vue";
+import UThemeButton from "./components/header/ThemeButton.vue";
 import UFooter from "./components/footer/Footer.vue";
 
 export default {
@@ -48,6 +50,7 @@ export default {
     ULogo,
     UNavigation,
     UMenuButton,
+    UThemeButton,
     UFooter,
   },
 
