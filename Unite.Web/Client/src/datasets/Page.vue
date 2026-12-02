@@ -154,7 +154,7 @@ export default {
         this.$router.replace({ params: { domain: this.tab, id: this.item }});
         if (!this.dataset.data) {
           
-          const criteria = new FiltersCriteria(this.dataset.criteria).toSearchCriteria();
+          const criteria = new FiltersCriteria(this.dataset.criteria).toFilterPreset();
           this.dataset.data = await api[this.dataset.domain].loadStats(criteria);
         }
       } else {

@@ -18,6 +18,18 @@ const routes = [
     component: () => import(/* webpackChunkName: "account" */ '../AccountPage.vue')
   },
   {
+    path: '/account/connections',
+    name: "connected-apps",
+    meta: { title: "Unite.ConnectedApps", authorize: true },
+    component: () => import('../ConnectedAppsPage.vue')
+  },
+  {
+    path: '/oauth/consent',
+    name: "oauth-consent",
+    meta: { title: "Unite.Consent" },
+    component: () => import('../ConsentPage.vue')
+  },
+  {
     path: '/reset-request',
     name: "reset-request",
     meta: { title: "Unite.Reset.Request", anonymous: true },

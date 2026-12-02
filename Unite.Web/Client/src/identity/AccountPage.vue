@@ -14,6 +14,8 @@
           <u-summary />
         </div>
 
+        <q-btn :to="{ name: 'connected-apps' }" label="Connected apps" flat />
+
         <!-- Password change -->
         <div v-if="showChangePassword">
           <u-password />
