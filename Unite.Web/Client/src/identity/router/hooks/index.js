@@ -1,4 +1,5 @@
 import tokenHelpers from "@/_shared/helpers/token-helpers";
+import oauthReturnHelper from "../../helpers/oauth-return";
 
 export async function authorize(hook, store) {
   const { to, from, next } = hook;
@@ -32,7 +33,7 @@ export async function authorize(hook, store) {
       }
     }
   } else if (to.meta?.anonymous) {
-    if (!!token) {
+    if (token && !(to.name === "login" && oauthReturnHelper.getOAuthReturn(to.query))) {
       return { name: "account" };
     }
   } else {

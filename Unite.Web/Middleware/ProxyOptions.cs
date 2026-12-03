@@ -2,22 +2,20 @@
 
 public class ProxyOptions
 {
-    protected record Rule(Func<string, string, bool> Match, Func<string, string, string> Path);
+    public record Rule(Func<string, string, bool> Match, Func<string, string, string> Path,
+        bool PreserveClientSession, bool RequireHttps, bool ForwardCookies);
 
     protected List<Rule> _rules = new List<Rule>();
 
 
-    public void Map(Func<string, string, bool> source, Func<string, string, string> target)
+    public void Map(Func<string, string, bool> source, Func<string, string, string> target,
+        bool preserveClientSession = false, bool requireHttps = false, bool forwardCookies = true)
     {
-        _rules.Add(new Rule(source, target));
+        _rules.Add(new Rule(source, target, preserveClientSession, requireHttps, forwardCookies));
     }
 
-    public bool Match(string path, string query, out string targetPath)
+    public Rule Match(string path, string query)
     {
-        var rule = _rules.FirstOrDefault(rule => rule.Match(path, query));
-
-        targetPath = rule?.Path(path, query);
-
-        return rule != null;
+        return _rules.FirstOrDefault(rule => rule.Match(path, query));
     }
 }

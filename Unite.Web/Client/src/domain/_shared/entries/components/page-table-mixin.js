@@ -93,7 +93,7 @@ const mixin = {
     async loadData() {
       try {
         this.loading = true;
-        const data = await this.fetchData(this.filtersCriteria.toSearchCriteria());
+        const data = await this.fetchData(this.filtersCriteria.toFilterPreset());
         this.rows = data ? data.rows : [];
         this.rowsTotal = data ? data.total : 0;
       } catch (error) {
