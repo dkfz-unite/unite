@@ -140,7 +140,7 @@ export default class FiltersCriteria {
     this.cnvProfile.clear();
   }
 
-  toSearchCriteria(): any {
+  toFilterPreset(): any {
     const criteria: any = {};
     if (this.from != null) criteria.from = this.from;
     if (this.size != null) criteria.size = this.size;

@@ -1,5 +1,6 @@
 import ApiClient from "@/_shared/api/api-client";
 import settings from "@/settings";
+import { toSearchCriteria } from "@/domain/_shared/entries/api/search-criteria";
 
 const client = new ApiClient();
 const specimenUrl = `${settings.urls.composer}/specimen`;
@@ -17,12 +18,12 @@ async function remove(id){
 
 async function searchGenes(id, criteria){
   let url = `${specimenUrl}/${id}/genes`;
-  return await client.post(url, criteria);
+  return await client.post(url, toSearchCriteria("genes", criteria));
 }
 
 async function searchVariants(id, type, criteria){
   let url = `${specimenUrl}/${id}/variants/${type}`;
-  return await client.post(url, criteria);
+  return await client.post(url, toSearchCriteria(type, criteria));
 }
 
 async function searchDrugs(id){

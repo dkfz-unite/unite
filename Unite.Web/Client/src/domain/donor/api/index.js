@@ -1,5 +1,6 @@
 import ApiClient from "@/_shared/api/api-client";
 import settings from "@/settings";
+import { toSearchCriteria } from "@/domain/_shared/entries/api/search-criteria";
 
 const client = new ApiClient();
 const donorUrl = `${settings.urls.composer}/donor`;
@@ -17,12 +18,12 @@ async function remove(id){
 
 async function searchImages(id, type, criteria){
   let url = `${donorUrl}/${id}/images/${type}`;
-  return await client.post(url, criteria);
+  return await client.post(url, toSearchCriteria(`images/${type}`, criteria));
 }
 
 async function searchSpecimens(id, criteria){
   let url = `${donorUrl}/${id}/specimens`;
-  return await client.post(url, criteria);
+  return await client.post(url, toSearchCriteria("specimens", criteria));
 }
 
 async function searchGenes(id, sampleId, criteria){

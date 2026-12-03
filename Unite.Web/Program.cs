@@ -126,11 +126,34 @@ var feedSpecimensTargetUrl = $"{EnvironmentConfig.FeedSpecimensHost}/api";
 var feedOmicsTargetUrl = $"{EnvironmentConfig.FeedOmicsHost}/api";
 var viewerCxgTargetUrl = $"{EnvironmentConfig.ViewerCxgHost}";
 
+var oauthPath = new PathString("/api/identity/oauth");
+var issuerMetadataPath = new PathString("/.well-known/oauth-authorization-server");
+var mcpPath = new PathString("/mcp");
+var resourceMetadataPath = new PathString("/.well-known/oauth-protected-resource");
+
+bool IsIdentityOAuth(PathString path) => path.StartsWithSegments(oauthPath) || path == issuerMetadataPath;
+
+bool IsMcp(PathString path) => path == mcpPath || path.StartsWithSegments(resourceMetadataPath);
+
 app.UseProxy(options =>
 {
     options.Map(
+        (path, query) => IsIdentityOAuth(path),
+        (path, query) => $"{EnvironmentConfig.IdentityHost}{path}{query}",
+        preserveClientSession: true,
+        requireHttps: true
+    );
+    options.Map(
+        (path, query) => IsMcp(path),
+        (path, query) => $"{EnvironmentConfig.ComposerHost}{path}{query}",
+        preserveClientSession: true,
+        requireHttps: true,
+        forwardCookies: false
+    );
+    options.Map(
         (path, query) => path.StartsWith(identitySourceUrl),
-        (path, query) => $"{path.Replace(identitySourceUrl, identityTargetUrl)}{query}"
+        (path, query) => $"{path.Replace(identitySourceUrl, identityTargetUrl)}{query}",
+        preserveClientSession: true
     );
     options.Map(
         (path, query) => path.StartsWith(composerSourceUrl),
@@ -172,6 +195,18 @@ app.UseProxy(options =>
 app.UseHsts();
 
 app.UseHttpsRedirection();
+
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/oauth/consent"))
+    {
+        context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'; base-uri 'self'";
+        context.Response.Headers["Referrer-Policy"] = "no-referrer";
+        context.Response.Headers.CacheControl = "no-store";
+    }
+
+    await next(context);
+});
 
 app.MapGet("/api/config", (HttpContext context) =>
 {

@@ -64,6 +64,7 @@
   </template>
 
 <script>
+import oauthReturnHelper from "../helpers/oauth-return";
 
 export default {
   data() {
@@ -118,7 +119,10 @@ export default {
       this.submitting = false;
 
       if (!this.error) {
-        if (this.$route.query.redirect) {
+        const oauthReturn = oauthReturnHelper.getOAuthReturn(this.$route.query);
+        if (oauthReturn) {
+          window.location.assign(oauthReturn);
+        } else if (this.$route.query.redirect) {
           const path = decodeURI(this.$route.query.redirect);
           this.$router.push({ path: path });
         } else {

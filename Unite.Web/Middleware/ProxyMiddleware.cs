@@ -2,15 +2,20 @@
 
 public class ProxyMiddleware
 {
-    private readonly HttpClientHandler _httpClientHandler;
     private readonly HttpClient _httpClient;
+    private readonly HttpClient _passthroughClient;
     private readonly RequestDelegate _next;
     private readonly ProxyOptions _options;
 
     public ProxyMiddleware(RequestDelegate next, ProxyOptions options)
     {
-        _httpClientHandler = new HttpClientHandler() { UseProxy = false };
-        _httpClient = new HttpClient(_httpClientHandler);
+        _httpClient = new HttpClient(new HttpClientHandler { UseProxy = false });
+        _passthroughClient = new HttpClient(new HttpClientHandler
+        {
+            UseProxy = false,
+            UseCookies = false,
+            AllowAutoRedirect = false
+        });
         _next = next;
         _options = options;
     }
@@ -19,16 +24,18 @@ public class ProxyMiddleware
     {
         var path = httpContext.Request.Path.ToString();
         var query = httpContext.Request.QueryString.ToString();
+        var rule = _options.Match(path, query);
 
-        if (_options.Match(path, query, out var targetUrl))
+        if (rule != null)
         {
-            var request = new HttpRequestMessage(new HttpMethod(httpContext.Request.Method), targetUrl);
-
-            // Copy headers from the original request
-            foreach (var header in httpContext.Request.Headers)
+            if (rule.RequireHttps && !httpContext.Request.IsHttps)
             {
-                request.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray());
+                httpContext.Response.StatusCode = StatusCodes.Status400BadRequest;
+                return;
             }
+
+            var targetUrl = rule.Path(path, query);
+            var request = new HttpRequestMessage(new HttpMethod(httpContext.Request.Method), targetUrl);
 
             // Buffer the request body to allow re-reading
             if (httpContext.Request.Body.CanRead)
@@ -43,19 +50,30 @@ public class ProxyMiddleware
                 // Assign the memory stream as the content of the proxied request
                 request.Content = new StreamContent(memoryStream);
 
-                // Copy content headers
-                foreach (var header in httpContext.Request.Headers)
-                {
-                    request.Content.Headers.TryAddWithoutValidation(header.Key, header.Value.ToArray());
-                }
-
                 // Reset the HttpContext.Request.Body position for further middleware
                 memoryStream.Seek(0, SeekOrigin.Begin);
                 httpContext.Request.Body = memoryStream;
             }
 
+            foreach (var header in httpContext.Request.Headers)
+            {
+                if (!rule.ForwardCookies && header.Key.Equals("Cookie", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var values = header.Value.ToArray();
+                if (!request.Headers.TryAddWithoutValidation(header.Key, values))
+                    request.Content?.Headers.TryAddWithoutValidation(header.Key, values);
+            }
+
+            if (rule.RequireHttps)
+            {
+                request.Headers.Remove("X-Forwarded-Proto");
+                request.Headers.TryAddWithoutValidation("X-Forwarded-Proto", "https");
+            }
+
             // Send the proxied request
-            using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, httpContext.RequestAborted);
+            var client = rule.PreserveClientSession || !rule.ForwardCookies ? _passthroughClient : _httpClient;
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, httpContext.RequestAborted);
 
             httpContext.Response.StatusCode = (int)response.StatusCode;
 
@@ -73,7 +91,7 @@ public class ProxyMiddleware
 
                 httpContext.Response.Headers.Remove("transfer-encoding");
 
-                await response.Content.CopyToAsync(httpContext.Response.Body);
+                await response.Content.CopyToAsync(httpContext.Response.Body, httpContext.RequestAborted);
             }
 
             return;
@@ -90,11 +108,7 @@ public static class ProxyMiddlewareExtensions
     public static IApplicationBuilder UseProxy(this IApplicationBuilder builder, Action<ProxyOptions> configuration = null)
     {
         var options = new ProxyOptions();
-
-        if (configuration != null)
-        {
-            configuration(options);
-        }
+        configuration?.Invoke(options);
 
         return builder.UseMiddleware<ProxyMiddleware>(options);
     }

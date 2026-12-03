@@ -113,7 +113,7 @@ export default {
       dataset.description = this.description.value;
       dataset.domain = this.domain;
       dataset.date = new Date();
-      dataset.criteria = this.mergeCriteriaWithSelection(this.criteria, this.selected).toSearchCriteria();
+      dataset.criteria = this.mergeCriteriaWithSelection(this.criteria, this.selected).toFilterPreset();
             
       this.addOne(dataset);
       this.showDialog = false;

@@ -5,6 +5,7 @@ import ApiClient from "@/_shared/api/api-client";
 const client = new ApiClient();
 const providersUrl = `${settings.urls.identity}/providers`;
 const availabilityUrl = `${settings.urls.identity}/availability`;
+const oauthUrl = `${settings.urls.identity}/oauth`;
 const accountUrl = `${settings.urls.identity}/account`;
 const identityUrl = `${settings.urls.identity}/realm`;
 const datasetsUrl = `${settings.urls.composer}/data/datasets`;
@@ -118,6 +119,23 @@ export async function logOut() {
   await client.post(url, null);
 }
 
+async function getConsent(query) {
+  const response = await fetch(`${oauthUrl}/consent${query}`, { redirect: 'error' });
+
+  if (!response.ok)
+    throw response;
+
+  return response.json();
+}
+
+function getConnections() {
+  return client.get(`${oauthUrl}/connections`);
+}
+
+function disconnect(id) {
+  return client.delete(`${oauthUrl}/connections/${encodeURIComponent(id)}`);
+}
+
 export default {
   getProviders,
   getPasswordResetAvailability,
@@ -128,5 +146,8 @@ export default {
   requestPasswordReset,
   confirmPasswordReset,
   logIn,
-  logOut
+  logOut,
+  getConsent,
+  getConnections,
+  disconnect
 }

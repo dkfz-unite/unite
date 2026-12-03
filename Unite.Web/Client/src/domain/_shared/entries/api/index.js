@@ -1,5 +1,6 @@
 import ApiClient from "@/_shared/api/api-client";
 import settings from "@/settings";
+import { toSearchCriteria } from "./search-criteria";
 
 /**
  * Represents an API client for a domain.
@@ -10,6 +11,7 @@ export default class ModelsApi {
    * @type {string}
    */
   url = null;
+  domain = null;
 
   /**
    * API client.
@@ -22,6 +24,7 @@ export default class ModelsApi {
    * @param {string} domainUrl - Relative to composer URL of the domain (e.g. "donors" or "specimens/material" etc.).
    */
   constructor(domainUrl) {
+    this.domain = domainUrl;
     this.url = `${settings.urls.composer}/${domainUrl}`;
     this.client = new ApiClient();
   }
@@ -43,7 +46,7 @@ export default class ModelsApi {
    */
   async search(criteria) {
     const url = this.url;
-    return await this.client.post(url, criteria);
+    return await this.client.post(url, toSearchCriteria(this.domain, criteria));
   }
 
   /**
@@ -53,7 +56,7 @@ export default class ModelsApi {
    */
   async loadStats(criteria) {
     const url = `${this.url}/stats`;
-    return await this.client.post(url, criteria);
+    return await this.client.post(url, toSearchCriteria(this.domain, criteria));
   }
 
   /**
@@ -64,7 +67,7 @@ export default class ModelsApi {
    */
   async downloadData(data, criteria) {
     const url = `${this.url}/data`;
-    const body = { data: data, criteria: criteria };
+    const body = { data: data, criteria: toSearchCriteria(this.domain, criteria) };
     return await this.client.post(url, body, { responseType: "blob" });
   }
 }

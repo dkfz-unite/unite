@@ -1,4 +1,4 @@
-import FiltersCriteria from "@/_shared/components/filters/filters-criteria";
+import { toSearchCriteria } from "@/domain/_shared/entries/api/search-criteria";
 import AnalysisType from "./analysis-type";
 import { OptionsGroup, IOption } from "./options";
 
@@ -106,7 +106,7 @@ export default abstract class Analysis {
         name: dataset.name,
         order: dataset.order, 
         domain: dataset.domain,
-        criteria: new FiltersCriteria(dataset.criteria).toSearchCriteria() 
+        criteria: toSearchCriteria(dataset.domain, dataset.criteria)
       });
     }
 
