@@ -99,7 +99,7 @@ Patterns:
 | Filter field on an existing model | `<entries>/models/filters/<x>-filters-criteria.ts` (field and constructor copy), `<x>-filters.js` (UI definition), `<x>-filters-context.ts` if needed, the entity `Table.vue` column; the backend criteria in `unite-indices` must match |
 | New filter model | `_shared/components/filters/{filter-models.js,filters-criteria.ts,filters-context.ts,mixin.js}`, dataset `SaveButton.vue` merge logic, dataset criteria views |
 | Detail page tab | `<entity>/components/tabs/`, shared tabs in `domain/_shared/entry/components/tabs/`, `settings.js` `Tabs` |
-| Upload | Entries page `UploadButton.vue` with the shared `UploadDialog.vue`; templates in `Client/public/templates/` |
+| Upload | Entries page `UploadButton.vue` with the shared `UploadDialog.vue`; templates in `Client/public/templates/domain/` (admin users import: `templates/identity/`) |
 | Download options | `_shared/components/download/DownloadForm.vue` and the entry `DownloadButton.vue`; Composer's download criteria |
 | Analysis method | `analysis/components/<method>/` (`analysis.ts`, `options.ts`, `Dialog.vue` with `canShow` eligibility, `Viewer.vue`, `Results.vue`), `_shared/analysis-type.ts`, `_shared/analysis-factory.ts`, `AnalysisButton.vue`, `analysis/Page.vue` |
 | Genomic profile track | `visualization/profile` (data services and view options) |
@@ -121,7 +121,7 @@ dotnet build Unite.sln
   `https://localhost:443`; see
   [Development validation](../unite-meta/docs/development-validation.md).
 - `npm install` needs access to GitHub Packages for `@dkfz-unite/event-grid`;
-  the Docker build gets it through the `GITHUB_TOKEN` build argument.
+  the Docker build mounts the package token as a BuildKit secret.
 - UI changes need a manual check in the browser; there are no automated tests.
 
 ### Pitfalls
@@ -138,7 +138,7 @@ dotnet build Unite.sln
 ### CI
 
 `docker-images.yml` builds amd64 and arm64 images under one manifest on pushes
-to `main`, passing `GITHUB_TOKEN` for the npm package.
+to `main`, mounting `GITHUB_TOKEN` as a build secret for the npm package.
 
 ### Known issues
 

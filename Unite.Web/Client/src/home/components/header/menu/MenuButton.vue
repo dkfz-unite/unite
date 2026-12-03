@@ -7,7 +7,7 @@
     :overlay="true"
     v-model:shown="$store.state.rightDrawer.show"
     v-model:mini="$store.state.rightDrawer.mini">
-    <u-menu-content class="text-black" />
+    <u-menu-content class="u-text-strong" />
   </u-drawer>
 
   <!-- Simple menu (on larger screens) -->
@@ -15,7 +15,7 @@
     v-if="screenLarger"
     target="#menu-button" 
     style="width: 300px">
-    <u-menu-content class="text-black" />
+    <u-menu-content class="u-text-strong" />
   </q-menu>
 
   <!-- Menu button -->

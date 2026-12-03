@@ -90,7 +90,7 @@ export default {
   .q-table__top,
   .q-table__bottom,
   thead tr:first-child th{
-    background-color: #ffff;
+    background-color: var(--u-surface);
   }
 
   thead tr th{

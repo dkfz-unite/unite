@@ -2,8 +2,8 @@
   <div>
     <div>
       <span>Creation Day: </span>
-      <span v-if="specimen.creationDay" class="text-black">{{ specimen.creationDay }}</span>
-      <span v-else class="text-black">Unknown</span>
+      <span v-if="specimen.creationDay" class="u-text-strong">{{ specimen.creationDay }}</span>
+      <span v-else class="u-text-strong">Unknown</span>
     </div>
     <div>
       <span>Type: </span>
@@ -11,8 +11,8 @@
     </div>
     <div>
       <span>Source: </span>
-      <span v-if="!!specimen.source" class="text-black">{{ specimen.source }}</span>
-      <span v-else class="text-black">Unknown</span>
+      <span v-if="!!specimen.source" class="u-text-strong">{{ specimen.source }}</span>
+      <span v-else class="u-text-strong">Unknown</span>
     </div>
   </div>
 </template>
@@ -52,7 +52,7 @@ export default {
       } else if (specimen.category === CategoryType.Tumor) {
         return "text-blue-5";
       } else {
-        return "text-black";
+        return "u-text-strong";
       }
     }
   }
