@@ -82,13 +82,13 @@ Patterns:
   interceptor refreshes an expired token through Identity. Routes use
   `meta.authorize`; only `/admin` checks permissions. Controls are gated with
   `canWriteData` and `isAdmin`. Administrator means the root user (role `Root`),
-  as in the backend; `isAdmin` still checks permissions instead (Jira UND-1072). UI gating is convenience only; the services
+  as in the backend; `isAdmin` still checks permissions instead (dkfz-unite/unite-tracking#86). UI gating is convenience only; the services
   enforce access.
 - **Search state** lives in Vuex per domain (`filtersCriteria`, rows,
   selection), not in the URL. Entries pages use `page-table-mixin`, which
   watches the criteria and calls `fetchData`. This is accepted: the search does
   not survive a reload, and sharing is done with filter export/import and saved
-  datasets (owner, 2026-10-12; URL state is an idea in Jira).
+  datasets (owner, 2026-10-12; URL state is an idea in dkfz-unite/unite-tracking#35).
 - **Errors** are shown with `this.$q.notify` in each component; there is no
   central handler.
 
@@ -133,7 +133,7 @@ dotnet build Unite.sln
   remove new ones rather than extending them.
 - The GAF and CNV-profile grid components are near copies; change both. They
   are to be merged into one shared grid once GAF uses samples, regions and
-  observations (Jira UND-1060).
+  observations (Improvements and Ideas, dkfz-unite/unite-tracking#35).
 
 ### CI
 
@@ -142,5 +142,5 @@ to `main`, mounting `GITHUB_TOKEN` as a build secret for the npm package.
 
 ### Known issues
 
-Defects are tracked in the private Jira; see the shared
+Defects are tracked in the private `dkfz-unite/unite-tracking`; see the shared
 [Track defects](../unite-meta/AGENTS.md#track-defects).
