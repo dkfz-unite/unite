@@ -24,7 +24,7 @@ const mixin = {
     },
 
     showProfile() {
-      return this.specimen?.data?.sms || this.specimen?.data?.cnvs || this.specimen?.data?.svs || this.specimen?.data?.exp || this.specimen?.data?.prot;
+      return this.specimen?.data?.sms || this.specimen?.data?.cnvs || this.specimen?.data?.svs || this.specimen?.data?.exp || this.specimen?.data?.prot || this.specimen?.data?.cnvps;
     },
 
     showGenes() {

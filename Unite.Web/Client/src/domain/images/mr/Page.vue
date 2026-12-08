@@ -158,7 +158,7 @@ export default {
     ...mapGetters("identity", ["canWriteData"]),
 
     showProfile() {
-      return this.showGenes || this.showVariants || this.image?.data?.prot;
+      return this.showGenes || this.showVariants || this.image?.data?.prot || this.image?.data?.cnvps;
     },
 
     showGenes() {

@@ -10,7 +10,7 @@
       
       <u-location v-if="slot" :location="location" />
       <q-btn dense flat stretch  icon="las la-sliders-h" title="View settings" no-caps>
-        <u-view-menu v-model="options" @clear-cache="onClearCache" />
+        <u-view-menu v-model="options" :cnvps="hasCnvps" @clear-cache="onClearCache" />
       </q-btn>
     </div>
 
@@ -38,6 +38,7 @@ import ULocation from "./Location.vue";
 import genesDataService from "./data-service-genes";
 import svsDataService from "./data-service-svs";
 import cnvsDataService from "./data-service-cnvs";
+import cnvpsDataService from "./data-service-cnvps";
 import smsDataService from "./data-service-sms";
 import expsDataService from "./data-service-exps";
 import proteinsDataService from "./data-service-proteins";
@@ -69,11 +70,13 @@ export default {
       pexps: [],
       sms: [],
       cnvs: [],
+      cnvps: [],
       svs: [],
       hasExps: false,
       hasPexps: false,
       hasSms: false,
       hasCnvs: false,
+      hasCnvps: false,
       hasSvs: false,
       options: {}
     }
@@ -114,11 +117,13 @@ export default {
       this.pexps = profile.pexps;
       this.sms = profile.sms;
       this.cnvs = profile.cnvs;
+      this.cnvps = profile.cnvps;
       this.svs = profile.svs;
       this.hasExps = profile?.hasExps || false;
       this.hasPexps = profile?.hasPexps || false;
       this.hasSms = profile?.hasSms || false;
       this.hasCnvs = profile?.hasCnvs || false;
+      this.hasCnvps = profile?.hasCnvps || false;
       this.hasSvs = profile?.hasSvs || false;
     },
 
@@ -154,9 +159,10 @@ export default {
         }
       }
 
-      if (this.profile?.hasCnvs) {
+      if (this.profile?.hasCnvs || this.profile?.hasCnvps) {
         view.cnvs = {
-          type: true
+          type: true,
+          threshold: cnvpsDataService.defaultThreshold
         }
       }
 
@@ -287,8 +293,10 @@ export default {
         series.push(svsDataService.getSeries(this.svs || [], "x1", "y2"));
       }
 
-      // CNVs type
-      if (this.options.cnvs) {
+      // CNVs type, or CNV profiles of chromosome arms when the specimen has no CNVs
+      if (this.options.cnvs && this.hasCnvps) {
+        series.push(cnvpsDataService.getSeries(this.cnvps || [], this.options.cnvs.threshold, "x1", "y3"));
+      } else if (this.options.cnvs) {
         series.push(cnvsDataService.getSeries(this.cnvs || [], "x1", "y3"));
       }
 
