@@ -22,6 +22,11 @@
 
       <q-separator class="q-my-xs" />
       <q-item>
+        <u-pexp-options v-model="pexps" @update:model-value="update" />
+      </q-item>
+
+      <q-separator class="q-my-xs" />
+      <q-item>
         <q-item-section>
           <q-btn text-color="red" dense flat no-caps @click="$emit('clear-cache')">Clear cache</q-btn>
         </q-item-section>
@@ -36,9 +41,10 @@ import USmOptions from "./SmOptions.vue";
 import UCnvOptions from "./CnvOptions.vue";
 import USvOptions from "./SvOptions.vue";
 import UExpOptions from "./ExpOptions.vue";
+import UPexpOptions from "./PexpOptions.vue";
 
 export default {
-  components: { UViewFigure, USmOptions, UCnvOptions, USvOptions, UExpOptions },
+  components: { UViewFigure, USmOptions, UCnvOptions, USvOptions, UExpOptions, UPexpOptions },
 
   props: {
     modelValue: {
@@ -68,6 +74,10 @@ export default {
         reads: this.modelValue.exps?.reads || false,
         tpm: this.modelValue.exps?.tpm || false,
         fpkm: this.modelValue.exps?.fpkm || false
+      },
+      pexps: {
+        raw: this.modelValue.pexps?.raw || false,
+        log2: this.modelValue.pexps?.log2 || false
       }
     }
   },
@@ -91,7 +101,11 @@ export default {
         reads: value.exps?.reads || false,
         tpm: value.exps?.tpm || false,
         fpkm: value.exps?.fpkm || false
-      }
+      };
+      this.pexps = {
+        raw: value.pexps?.raw || false,
+        log2: value.pexps?.log2 || false
+      };
     }
   },
 
@@ -117,6 +131,11 @@ export default {
       const exps = this.exps.reads || this.exps.tpm || this.exps.fpkm;
       if (exps) {
         options.exps = this.exps;
+      }
+
+      const pexps = this.pexps.raw || this.pexps.log2;
+      if (pexps) {
+        options.pexps = this.pexps;
       }
 
       this.$emit('update:modelValue', options);
