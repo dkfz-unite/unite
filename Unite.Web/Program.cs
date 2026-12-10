@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Microsoft.Extensions.FileProviders;
 using Unite.Web.Configuration;
 using Unite.Web.Configuration.Extensions;
 using Unite.Web.Middleware;
@@ -11,11 +12,6 @@ builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 
 builder.Services.AddMemoryCache();
-
-builder.Services.AddSpaStaticFiles(configuration =>
-{
-    configuration.RootPath = "Client/dist";
-});
 
 builder.Services.AddAuthentication(options => options.AddJwtAuthenticationOptions())
                 .AddJwtBearer(options => options.AddJwtBearerOptions());
@@ -221,11 +217,22 @@ app.MapGet("/api/config", (HttpContext context) =>
 
 // app.MapReverseProxy();
 
-app.UseSpaStaticFiles();
+// The client is built separately (Vite) into Client/dist. Serve its files and
+// return index.html for every other path, so client-side routes work as deep links.
+var clientPath = Path.Combine(app.Environment.ContentRootPath, "Client", "dist");
+IFileProvider clientFiles = Directory.Exists(clientPath) ? new PhysicalFileProvider(clientPath) : new NullFileProvider();
 
-app.UseSpa(spa =>
+// Static files must run before routing: the "{*path}" fallback matches every path,
+// and the static file middleware skips requests that already have an endpoint.
+app.UseStaticFiles(new StaticFileOptions { FileProvider = clientFiles });
+
+app.UseRouting();
+
+app.MapFallbackToFile("{*path}", "index.html", new StaticFileOptions
 {
-    spa.Options.SourcePath = "Client";
+    FileProvider = clientFiles,
+    // index.html references hashed bundles; revalidate it so a deployment is picked up.
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "no-cache"
 });
 
 app.Run();
