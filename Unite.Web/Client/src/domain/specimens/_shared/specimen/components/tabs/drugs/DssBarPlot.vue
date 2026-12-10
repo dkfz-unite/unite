@@ -3,7 +3,7 @@
 </template>
 
 <script>
-import Plotly from "plotly.js-dist-min";
+import Plotly from "@/visualization/_shared/plotly-lib.js";
 import { colors } from "quasar";
 
 export default {
