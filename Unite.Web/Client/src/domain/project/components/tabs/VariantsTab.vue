@@ -92,7 +92,7 @@
 </template>
 
 <script>
-import Plotly from "plotly.js-dist-min";
+import Plotly from "@/visualization/_shared/plotly-lib.js";
 import { colors } from 'quasar';
 import enumHelpers from "@/_shared/helpers/enum-helpers.js";
 import EffectType from "@/domain/omics/variants/_shared/variants/models/enums/effect-type.js";
