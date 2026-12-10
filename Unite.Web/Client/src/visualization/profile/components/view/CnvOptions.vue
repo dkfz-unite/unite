@@ -20,11 +20,25 @@
         </div>
       </div>
     </div>
+
+    <div v-if="profiles" class="row">
+      <q-input
+        class="col"
+        v-model.number="threshold"
+        label="Event threshold"
+        hint="Arm is a gain or loss above this fraction"
+        type="number" :min="0" :max="1" :step="0.1"
+        :disable="!type"
+        dense outlined
+        @update:model-value="update"
+      />
+    </div>
   </div>
 </template>
 
 <script>
 import UViewFigure from "./ViewFigure.vue";
+import cnvpsDataService from "../data-service-cnvps";
 
 export default {
   components: {
@@ -35,6 +49,11 @@ export default {
     modelValue: {
       type: Object,
       default: () => ({})
+    },
+    // The CNV track shows CNV profiles, coloured by the event threshold.
+    profiles: {
+      type: Boolean,
+      default: false
     }
   },
 
@@ -42,7 +61,8 @@ export default {
 
   data() {
     return {
-      type: this.setValue(this.modelValue.type, true)
+      type: this.setValue(this.modelValue.type, true),
+      threshold: this.setValue(this.modelValue.threshold, cnvpsDataService.defaultThreshold)
     }
   },
 
@@ -50,8 +70,15 @@ export default {
     update() {
       this.$emit("update:modelValue", {
         type: this.type,
+        threshold: this.getThreshold(),
         show: this.type == true
       });
+    },
+
+    getThreshold() {
+      const threshold = Number(this.threshold);
+      if (this.threshold === "" || Number.isNaN(threshold)) return cnvpsDataService.defaultThreshold;
+      return Math.min(Math.max(threshold, 0), 1);
     },
 
     setValue(value, defaultValue) {

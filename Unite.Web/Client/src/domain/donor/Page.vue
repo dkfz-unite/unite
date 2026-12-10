@@ -214,7 +214,7 @@ export default {
     },
 
     showProfile() {
-      return this.showGenes || this.showVariants;
+      return this.showGenes || this.showVariants || this.donor?.data?.prot || this.donor?.data?.cnvps;
     },
 
     showGenes() {
