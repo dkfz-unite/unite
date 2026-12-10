@@ -1,6 +1,5 @@
 import ApiClient from "@/_shared/api/api-client";
 import settings from "@/settings";
-import { toSearchCriteria } from "@/domain/_shared/entries/api/search-criteria";
 
 const client = new ApiClient();
 const composerUrl = `${settings.urls.composer}`;
@@ -12,7 +11,7 @@ async function get(id, type){
 
 async function searchDonors(id, type, criteria){
   let url = `${composerUrl}/${type}/${id}/donors`;
-  return await client.post(url, toSearchCriteria("donors", criteria));
+  return await client.post(url, criteria);
 }
 
 async function downloadData(id, type, data){

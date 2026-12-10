@@ -22,7 +22,7 @@ Keep common rules in `.github`; keep component details in this repository.
 
 Status: reviewed with the owner (2026-10-12).
 
-`unite` is the web portal: an ASP.NET 8 server (`Unite.Web`) that hosts the
+`unite` is the web portal: an ASP.NET 11 server (`Unite.Web`) that hosts the
 built Vue SPA and proxies its API calls to the internal services, and the Vue 3
 frontend (`Unite.Web/Client`). It has no business logic of its own; search,
 datasets and downloads are Composer, submissions the feeds, analyses Analysis,
@@ -31,8 +31,11 @@ accounts Identity. Background:
 
 ### Server (`Unite.Web`)
 
-- `Program.cs`: SPA hosting from `Client/dist`, `GET /api/config` (footer
-  links), and the active proxy (`Middleware/ProxyMiddleware.cs`, `UseProxy`):
+- `Program.cs`: SPA hosting from `Client/dist` with `UseStaticFiles` and a
+  `MapFallbackToFile("{*path}", "index.html")` fallback (no SpaServices;
+  `index.html` is sent `no-cache`; static files run before an explicit
+  `UseRouting()` because the catch-all fallback would otherwise match asset
+  paths), `GET /api/config` (footer links), and the active proxy (`Middleware/ProxyMiddleware.cs`, `UseProxy`):
   `/api/{identity,composer,analysis,feed-donors,feed-images,feed-specimens,feed-omics}`
   to `<host>/api`, and `/viewer/cxg<NN>` to `UNITE_VIEWER_CXG_HOST` with `{n}`
   replaced. The YARP configuration is commented out and not used.
@@ -82,13 +85,13 @@ Patterns:
   interceptor refreshes an expired token through Identity. Routes use
   `meta.authorize`; only `/admin` checks permissions. Controls are gated with
   `canWriteData` and `isAdmin`. Administrator means the root user (role `Root`),
-  as in the backend; `isAdmin` still checks permissions instead (Jira UND-1072). UI gating is convenience only; the services
+  as in the backend; `isAdmin` still checks permissions instead (dkfz-unite/unite-tracking#86). UI gating is convenience only; the services
   enforce access.
 - **Search state** lives in Vuex per domain (`filtersCriteria`, rows,
   selection), not in the URL. Entries pages use `page-table-mixin`, which
   watches the criteria and calls `fetchData`. This is accepted: the search does
   not survive a reload, and sharing is done with filter export/import and saved
-  datasets (owner, 2026-10-12; URL state is an idea in Jira).
+  datasets (owner, 2026-10-12; URL state is an idea in dkfz-unite/unite-tracking#35).
 - **Errors** are shown with `this.$q.notify` in each component; there is no
   central handler.
 
@@ -113,7 +116,7 @@ New data types touch most of these; see
 ```sh
 cd Unite.Web/Client && npm install && npm run dev   # http://localhost:8080
 npm run build                                       # production build check
-dotnet build Unite.sln
+dotnet build Unite.slnx                             # .NET 11 SDK; Docker uses aspnet:11.0/sdk:11.0
 ```
 
 - Development uses Vite at `localhost:8080` with the proxy routes in
@@ -133,7 +136,7 @@ dotnet build Unite.sln
   remove new ones rather than extending them.
 - The GAF and CNV-profile grid components are near copies; change both. They
   are to be merged into one shared grid once GAF uses samples, regions and
-  observations (Jira UND-1060).
+  observations (Improvements and Ideas, dkfz-unite/unite-tracking#35).
 
 ### CI
 
@@ -142,5 +145,5 @@ to `main`, mounting `GITHUB_TOKEN` as a build secret for the npm package.
 
 ### Known issues
 
-Defects are tracked in the private Jira; see the shared
+Defects are tracked in the private `dkfz-unite/unite-tracking`; see the shared
 [Track defects](../unite-meta/AGENTS.md#track-defects).
